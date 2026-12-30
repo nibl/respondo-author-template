@@ -2,7 +2,7 @@ name: Create response proposal pull request
 
 on:
   issues:
-    types: [opened]
+    types: [opened, edited, reopened]
 
 permissions:
   contents: write

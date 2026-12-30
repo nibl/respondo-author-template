@@ -10,6 +10,15 @@ import { validateRecord } from "../.respondo/src/validate-record.js";
 const execFileAsync = promisify(execFile);
 const PROPOSAL_MARKER = "<!-- respondo-response-proposal:v1 -->";
 
+function postMetadataSignature(post) {
+  return JSON.stringify([
+    post.title,
+    post.author.name,
+    normalizeUrl(post.author.url),
+    post.contentType,
+  ]);
+}
+
 export function parseProposalBody(body) {
   if (typeof body !== "string" || !body.startsWith(`${PROPOSAL_MARKER}\n`)) {
     throw new Error("The issue does not contain a Respondo response proposal.");
@@ -65,12 +74,17 @@ export async function validateResponseProposal(record, recordsRoot = process.cwd
       }
       recordIds.add(existing.id);
       if (result.relationshipKey) relationships.add(result.relationshipKey);
-      if (existing.type === "post") {
-        const key = normalizeUrl(existing.post.url);
-        if (originalPosts.has(key)) {
-          throw new Error(`The repository has duplicate original-post URL ${key}.`);
-        }
-        originalPosts.set(key, existing.post);
+      const ownedPost =
+        existing.type === "post" ? existing.post : existing.originalPost;
+      const key = normalizeUrl(ownedPost.url);
+      const previous = originalPosts.get(key);
+      if (previous && postMetadataSignature(previous) !== postMetadataSignature(ownedPost)) {
+        throw new Error(
+          `The repository has conflicting original-post metadata for ${key}.`,
+        );
+      }
+      if (!previous) {
+        originalPosts.set(key, ownedPost);
       }
     }
   }
