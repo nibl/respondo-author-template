@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "responder-replies-to-first-post",
+  "type": "response",
+  "createdAt": "2026-01-01T12:00:00Z",
+  "updatedAt": "2026-01-01T12:00:00Z",
+  "originalPost": {
+    "url": "https://author.example/posts/first-post",
+    "title": "Your first post",
+    "author": {
+      "name": "Original author",
+      "url": "https://author.example/about"
+    },
+    "contentType": "article"
+  },
+  "responsePost": {
+    "url": "https://responder.example/posts/a-response",
+    "title": "A response",
+    "author": {
+      "name": "Responder name",
+      "url": "https://responder.example/about"
+    },
+    "contentType": "blog",
+    "excerpt": "A short, plain-text description of the response."
+  }
+}

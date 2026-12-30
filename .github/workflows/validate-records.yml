@@ -1,0 +1,26 @@
+name: Validate Respondo records
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth=1 --branch main https://github.com/nibl/respondo.git .respondo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate records and layout
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          mkdir -p ".build/sources/$GITHUB_REPOSITORY"
+          cp -R records ".build/sources/$GITHUB_REPOSITORY/records"
+          printf '{"schemaVersion":1,"repositories":["%s"]}\n' "$GITHUB_REPOSITORY" > .build/registry.json
+          node .respondo/src/build-index.js --registry .build/registry.json --sources .build/sources --output .build/index.json
