@@ -10,8 +10,9 @@ posts. It does not host copies of your posts.
 3. Ask a Respondo maintainer to register this public repository by opening a
    pull request to `nibl/respondo` that adds `owner/repository` to
    [`registry.json`](https://github.com/nibl/respondo/blob/main/registry.json).
-4. Review response proposals submitted as pull requests to this repository.
-   Merging a response record approves the relationship.
+4. Review response proposals. The Respondo response builder can submit a
+   proposal issue and have GitHub Actions prepare a pull request automatically.
+   Merging the response record approves the relationship.
 
 You can add a file using GitHub's **Add file → Create new file** menu. For
 example, enter `records/posts/my-post.json` as the filename. The folders are
@@ -27,15 +28,20 @@ the record ID followed by `.json`.
 ## Respond to a post
 
 The response record belongs in the **original post author's repository**,
-under `records/responses/`. A responder can fork this repository, add a
-response record, and open a pull request back here. Copy
-[`examples/direct-response.json`](examples/direct-response.json) as a starting
-point. Use the original author's details in `originalPost`, and the responder's
-details and a 1–100-word plain-text excerpt in `responsePost`.
+under `records/responses/`. A responder can use the Respondo builder linked
+from the original post to submit a proposal issue. GitHub Actions validates
+the proposal and opens a pull request; the responder does not need to fork the
+repository or handle JSON. A response record can also be submitted manually
+by following [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Only records merged to this repository's default branch are eligible for
 indexing. Pending pull requests are public on GitHub but are not yet shown by
 Respondo.
+
+For proposal automation, repository settings must allow GitHub Actions to
+create pull requests. The workflow uses a short-lived, repository-scoped
+`GITHUB_TOKEN`; no personal access token or secret is needed. It never merges
+the pull request.
 
 ## Validate
 
