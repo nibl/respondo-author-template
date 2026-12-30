@@ -111,6 +111,11 @@ async function githubRequest(repository, endpoint, { method = "GET", body } = {}
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (!response.ok) {
+    if (response.status === 403 && method === "POST" && endpoint === "/pulls") {
+      throw new Error(
+        `GitHub refused to create the pull request. In Settings > Actions > General > Workflow permissions, enable "Allow GitHub Actions to create and approve pull requests": https://github.com/${repository}/settings/actions`,
+      );
+    }
     const details = await response.text();
     throw new Error(`GitHub API request failed (${response.status}): ${details}`);
   }

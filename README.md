@@ -41,7 +41,10 @@ Respondo.
 For proposal automation, repository settings must allow GitHub Actions to
 create pull requests. The workflow uses a short-lived, repository-scoped
 `GITHUB_TOKEN`; no personal access token or secret is needed. It never merges
-the pull request.
+the pull request. Before accepting proposals, a repository owner should open
+**Settings → Actions → General → Workflow permissions** and enable **Allow
+GitHub Actions to create and approve pull requests**. The response builder
+links directly to these settings and asks the owner to confirm the setting.
 
 ## Validate
 
