@@ -36,25 +36,27 @@ function responseRecord(id = "bob-response") {
   };
 }
 
-async function createRepository(t, records = []) {
+async function createRepository(t, records = [], { includePost = true } = {}) {
   const root = await mkdtemp(path.join(tmpdir(), "respondo-proposal-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const postsDirectory = path.join(root, "records", "posts");
   const responsesDirectory = path.join(root, "records", "responses");
   await mkdir(postsDirectory, { recursive: true });
   await mkdir(responsesDirectory, { recursive: true });
-  const postRecord = {
-    schemaVersion: 1,
-    id: "alice-original",
-    type: "post",
-    createdAt: "2026-12-30T12:00:00Z",
-    updatedAt: "2026-12-30T12:00:00Z",
-    post: originalPost,
-  };
-  await writeFile(
-    path.join(postsDirectory, "alice-original.json"),
-    JSON.stringify(postRecord),
-  );
+  if (includePost) {
+    const postRecord = {
+      schemaVersion: 1,
+      id: "alice-original",
+      type: "post",
+      createdAt: "2026-12-30T12:00:00Z",
+      updatedAt: "2026-12-30T12:00:00Z",
+      post: originalPost,
+    };
+    await writeFile(
+      path.join(postsDirectory, "alice-original.json"),
+      JSON.stringify(postRecord),
+    );
+  }
   for (const record of records) {
     await writeFile(
       path.join(responsesDirectory, `${record.id}.json`),
@@ -84,6 +86,19 @@ test("validates proposals against repository ownership and existing relationship
   assert.equal(
     await validateResponseProposal(responseRecord(), root),
     path.join("records", "responses", "bob-response.json"),
+  );
+
+  const responseOnlyRoot = await createRepository(
+    t,
+    [responseRecord("existing-response")],
+    { includePost: false },
+  );
+  const responseToKnownOriginal = responseRecord("new-response");
+  responseToKnownOriginal.responsePost.url =
+    "https://bob.example/posts/another-reply";
+  assert.equal(
+    await validateResponseProposal(responseToKnownOriginal, responseOnlyRoot),
+    path.join("records", "responses", "new-response.json"),
   );
 
   const duplicateRoot = await createRepository(t, [
